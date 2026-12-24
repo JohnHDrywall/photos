@@ -236,7 +236,8 @@
       grid.className = 'albums-grid';
 
       for (const [albumName, files] of entries) {
-        const coverUrl = `albums/${encodeURIComponent(albumName)}/${encodeURIComponent(files[0])}`;
+        const coverFile = files.find(f => /^cover\./i.test(f)) || files[0];
+        const coverUrl = `albums/${encodeURIComponent(albumName)}/${encodeURIComponent(coverFile)}`;
         const card = document.createElement('a');
         card.className = 'album-cover-card';
         card.href = `#album=${encodeURIComponent(albumName)}`;
