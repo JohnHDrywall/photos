@@ -7,81 +7,338 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js" integrity="sha512-/ICos1xr6gGjsbC2d7Z6D0hmKAnNbkCv5Pp803Q75xgHowbEcgI4CVOHMHUux/ZorCuod6dzuJOjfNoCKV0tRw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.0/FileSaver.min.js" integrity="sha512-csNcFYJniKjJxRWRV1R7fvnXrycHP6qDR21mgz1ZP55xY5d+aHLfo9/FcGDQLfn2IfngbAHd8LdfsagcCqgTcQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
-    header { margin-bottom: 2.5rem; border-bottom: 2px solid #1a1a1a; padding-bottom: 1rem; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 1050px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background: #141414;
+      color: #f0f0f0;
+    }
+    header {
+      margin-bottom: 2rem;
+      border-bottom: 1px solid #333;
+      padding-bottom: 1rem;
+    }
     header h1 { margin: 0; font-size: 2rem; }
-    header p { margin: 0.25rem 0 0; color: #555; }
-    .album { margin-bottom: 3rem; border-bottom: 1px solid #e0e0e0; padding-bottom: 2rem; }
-    .album-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
-    .album-header h2 { margin: 0; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
-    .card { border: 1px solid #eee; border-radius: 8px; padding: 0.5rem; text-align: center; background: #fafafa; }
-    .card img { width: 100%; height: 150px; object-fit: cover; border-radius: 6px; display: block; }
-    .card a, button { display: inline-block; margin-top: 0.5rem; padding: 0.45rem 0.9rem; cursor: pointer; border-radius: 5px; font-size: 0.9rem; text-decoration: none; }
-    button { background: #1a1a1a; color: #fff; border: none; font-weight: 500; }
-    button:disabled { background: #777; cursor: wait; }
-    .card a { background: #e9e9e9; color: #1a1a1a; width: 100%; box-sizing: border-box; }
-    .card a:hover { background: #dcdcdc; }
+    header h1 a { color: inherit; text-decoration: none; }
+    header p { margin: 0.35rem 0 0; color: #999; }
+
+    /* Home: Album Covers Grid */
+    .albums-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .album-cover-card {
+      background: #1f1f1f;
+      border: 1px solid #2e2e2e;
+      border-radius: 10px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      display: block;
+    }
+    .album-cover-card:hover {
+      transform: translateY(-3px);
+      border-color: #555;
+    }
+    .album-cover-card img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+      background: #262626;
+    }
+    .album-cover-info { padding: 1rem; }
+    .album-cover-info h2 { margin: 0 0 0.25rem; font-size: 1.2rem; }
+    .album-cover-info span { font-size: 0.9rem; color: #999; }
+
+    /* Single Album View */
+    .album-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .album-title-group {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .album-title-group h2 { margin: 0; font-size: 1.6rem; }
+    .btn {
+      display: inline-block;
+      padding: 0.5rem 0.95rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid #3a3a3a;
+      background: #252525;
+      color: #f0f0f0;
+    }
+    .btn:hover { background: #333; }
+    .btn-primary {
+      background: #f0f0f0;
+      color: #141414;
+      border-color: #f0f0f0;
+    }
+    .btn-primary:hover { background: #dcdcdc; }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+
+    /* Photo Grid inside an Album */
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+    .photo-card {
+      background: #1f1f1f;
+      border: 1px solid #2e2e2e;
+      border-radius: 8px;
+      padding: 0.5rem;
+      text-align: center;
+    }
+    .photo-card img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      cursor: zoom-in;
+      transition: opacity 0.15s ease;
+    }
+    .photo-card img:hover { opacity: 0.88; }
+    .photo-card a {
+      display: block;
+      margin-top: 0.5rem;
+      padding: 0.45rem;
+      background: #2a2a2a;
+      color: #f0f0f0;
+      text-decoration: none;
+      border-radius: 5px;
+      font-size: 0.85rem;
+    }
+    .photo-card a:hover { background: #383838; }
+
+    /* Lightbox Overlay */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      z-index: 1000;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+    .lightbox-controls {
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.5rem;
+      font-size: 2rem;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .lightbox-counter { color: #aaa; font-size: 0.9rem; }
   </style>
 </head>
 <body>
   <header>
-    <h1>Eli's Photos</h1>
+    <h1><a href="#">Eli's Photos</a></h1>
     <p>Full-resolution original photo downloads</p>
   </header>
 
-  <div id="galleries">Loading galleries...</div>
+  <main id="app">Loading galleries...</main>
 
+  <div id="lightbox" class="lightbox" onclick="if(event.target===this) closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()" title="Close (Esc)">&times;</button>
+    <img id="lightbox-img" src="" alt="Full preview">
+    <div class="lightbox-controls">
+      <button class="btn" onclick="stepLightbox(-1)">&larr; Prev</button>
+      <span id="lightbox-counter" class="lightbox-counter"></span>
+      <a id="lightbox-download" class="btn btn-primary" href="" download="">Download Original</a>
+      <button class="btn" onclick="stepLightbox(1)">Next &rarr;</button>
+    </div>
+  </div>
   <script>
-    async function loadGalleries() {
-      const container = document.getElementById('galleries');
+    let albumsData = {};
+    let currentAlbum = null;
+    let currentFiles = [];
+    let currentIndex = 0;
+
+    async function init() {
+      const app = document.getElementById('app');
       try {
         const res = await fetch('manifest.json?t=' + Date.now());
         if (!res.ok) throw new Error('Manifest not found');
-        const albums = await res.json();
-        container.innerHTML = '';
-
-        const entries = Object.entries(albums);
-        if (entries.length === 0) {
-          container.innerHTML = '<p>No photo groups uploaded yet.</p>';
-          return;
-        }
-
-        for (const [albumName, files] of entries) {
-          const section = document.createElement('div');
-          section.className = 'album';
-
-          const header = document.createElement('div');
-          header.className = 'album-header';
-          header.innerHTML = `<h2>${albumName.replace(/-/g, ' ')}</h2>`;
-
-          const zipBtn = document.createElement('button');
-          zipBtn.textContent = `Download All (${files.length}) as ZIP`;
-          zipBtn.onclick = () => downloadZip(albumName, files, zipBtn);
-          header.appendChild(zipBtn);
-          section.appendChild(header);
-
-          const grid = document.createElement('div');
-          grid.className = 'grid';
-
-          files.forEach(file => {
-            const url = `albums/${encodeURIComponent(albumName)}/${encodeURIComponent(file)}`;
-            const card = document.createElement('div');
-            card.className = 'card';
-            card.innerHTML = `
-              <img src="${url}" loading="lazy" alt="${file}">
-              <a href="${url}" download="${file}">Download Original</a>
-            `;
-            grid.appendChild(card);
-          });
-
-          section.appendChild(grid);
-          container.appendChild(section);
-        }
+        albumsData = await res.json();
+        window.addEventListener('hashchange', render);
+        render();
       } catch (err) {
-        container.innerHTML = '<p>Waiting for first photo upload to generate gallery...</p>';
+        app.innerHTML = '<p>Waiting for first photo upload to generate gallery...</p>';
       }
     }
+
+    function getSelectedAlbum() {
+      const hash = window.location.hash;
+      if (hash.startsWith('#album=')) {
+        return decodeURIComponent(hash.slice(7));
+      }
+      return null;
+    }
+
+    function render() {
+      const selected = getSelectedAlbum();
+      if (selected && albumsData[selected]) {
+        renderAlbumPage(selected, albumsData[selected]);
+      } else {
+        renderHomePage();
+      }
+    }
+
+    function renderHomePage() {
+      const app = document.getElementById('app');
+      const entries = Object.entries(albumsData).filter(([, files]) => files.length > 0);
+
+      if (entries.length === 0) {
+        app.innerHTML = '<p>No photo albums uploaded yet.</p>';
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'albums-grid';
+
+      for (const [albumName, files] of entries) {
+        const coverUrl = `albums/${encodeURIComponent(albumName)}/${encodeURIComponent(files[0])}`;
+        const card = document.createElement('a');
+        card.className = 'album-cover-card';
+        card.href = `#album=${encodeURIComponent(albumName)}`;
+        card.innerHTML = `
+          <img src="${coverUrl}" loading="lazy" alt="${albumName}">
+          <div class="album-cover-info">
+            <h2>${albumName.replace(/-/g, ' ')}</h2>
+            <span>${files.length} photo${files.length === 1 ? '' : 's'}</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+
+      app.innerHTML = '';
+      app.appendChild(grid);
+    }
+
+    function renderAlbumPage(albumName, files) {
+      currentAlbum = albumName;
+      currentFiles = files;
+      const app = document.getElementById('app');
+      app.innerHTML = '';
+
+      const topbar = document.createElement('div');
+      topbar.className = 'album-topbar';
+
+      const titleGroup = document.createElement('div');
+      titleGroup.className = 'album-title-group';
+      titleGroup.innerHTML = `
+        <a href="#" class="btn">&larr; All Albums</a>
+        <h2>${albumName.replace(/-/g, ' ')}</h2>
+      `;
+
+      const zipBtn = document.createElement('button');
+      zipBtn.className = 'btn btn-primary';
+      zipBtn.textContent = `Download All (${files.length}) as ZIP`;
+      zipBtn.onclick = () => downloadZip(albumName, files, zipBtn);
+
+      topbar.appendChild(titleGroup);
+      topbar.appendChild(zipBtn);
+      app.appendChild(topbar);
+
+      const grid = document.createElement('div');
+      grid.className = 'photos-grid';
+
+      files.forEach((file, idx) => {
+        const url = `albums/${encodeURIComponent(albumName)}/${encodeURIComponent(file)}`;
+        const card = document.createElement('div');
+        card.className = 'photo-card';
+
+        const img = document.createElement('img');
+        img.src = url;
+        img.loading = 'lazy';
+        img.alt = file;
+        img.onclick = () => openLightbox(idx);
+
+        const dl = document.createElement('a');
+        dl.href = url;
+        dl.download = file;
+        dl.textContent = 'Download Original';
+
+        card.appendChild(img);
+        card.appendChild(dl);
+        grid.appendChild(card);
+      });
+
+      app.appendChild(grid);
+      window.scrollTo(0, 0);
+    }
+
+    function openLightbox(index) {
+      currentIndex = index;
+      updateLightbox();
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    function stepLightbox(dir) {
+      currentIndex = (currentIndex + dir + currentFiles.length) % currentFiles.length;
+      updateLightbox();
+    }
+
+    function updateLightbox() {
+      const file = currentFiles[currentIndex];
+      const url = `albums/${encodeURIComponent(currentAlbum)}/${encodeURIComponent(file)}`;
+      document.getElementById('lightbox-img').src = url;
+      document.getElementById('lightbox-counter').textContent = `${currentIndex + 1} / ${currentFiles.length}`;
+      const dl = document.getElementById('lightbox-download');
+      dl.href = url;
+      dl.download = file;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const lb = document.getElementById('lightbox');
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') stepLightbox(1);
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+    });
 
     async function downloadZip(albumName, files, btn) {
       const originalText = btn.textContent;
@@ -103,7 +360,7 @@
       btn.disabled = false;
     }
 
-    loadGalleries();
+    init();
   </script>
 </body>
 </html>
